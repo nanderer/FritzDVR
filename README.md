@@ -257,7 +257,11 @@ python3 -m fritz_epg.qualitycheck /pfad/zur/aufnahme.ts
 
 Hilfreich sind besonders:
 
+- spread the word
+- Erzaehle es einen freund.
+- Installiere es dir
+- baue einen auth mechanismus so das man es ins internet haengen kann
 - Tests mit anderen FRITZ!Box-Cable-Modellen und FRITZ!OS-Versionen.
 - Tests mit anderer SAT>IP-Hardware.
 - Rückmeldungen zu EPG-Lücken, Aufnahmeabbrüchen und A/V-Sync.
-- Beispiel-Logs und `qualitycheck`-Ausgaben zu problematischen TS-Dateien.
+- Beispiel-Logs und `qualitycheck`-Ausgaben zu problematischen TS-Dateien. (zumindest sagt das die KI, natrlich nuer wenn du ansonsten perfekten empfang hast und derarige probleme z.B. nicht auftreten wenn du mit vlc aufzeichnest)
