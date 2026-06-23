@@ -110,8 +110,10 @@ Neustarten:
 Lokale Konfiguration liegt in `fritz_epg/config.json` und wird nicht veröffentlicht. Vorlage:
 
 ```sh
-cp fritz_epg/config.example.json fritz_epg/config.json
+cp config.example.json config.json
 ```
+
+ach ja der alte unterordner war fritz_epg der neue ist bei mir FritzDVR, wie auch immer einfach den teil weg lassen wenn du schon relativ im richtigen ordner bist...
 
 Wichtige Felder:
 
@@ -147,6 +149,8 @@ sudo ip addr add 192.168.178.202/24 dev eth0
 sudo ip addr add 192.168.178.203/24 dev eth0
 ```
 
+sowas gehoert natuerlich fuer einen stabielen betrieb in die /etc/rc.local oder wo auch immer hin das es beim reboot neu gemacht wurde, man kann auch networkmanager verwenden aber das ist mir zu neu und ipup ist mir zu komtliziert und debian spezifisch also mach ichs halt so, solange die ips da sind bevor die zweite aufzeichnung startet ist alles gut. Ach ja bei virtualisierung aufpassen, kein nat und switch/hv/etc.. muss mehr als eine ip pro mac erlauben und so (kein problem bei ner normalen box im lan wie hier), wlan bridges sind auch manchmal problematisch aber man benutzt eh kabel fuer sowas (!)...
+
 Danach in `config.json`:
 
 ```json
@@ -181,16 +185,16 @@ Status danach:
 systemctl --user status fritz-dvr.service
 ```
 
-Die Datei `fritz_epg/fritz-epg.service` ist nur eine Template-/Beispieldatei mit Platzhaltern. Das Install-Script erzeugt die echte User-Service-Datei mit absoluten Pfaden.
+Die Datei `fritz-epg.service` ist nur eine Template-/Beispieldatei mit Platzhaltern. Das Install-Script erzeugt die echte User-Service-Datei mit absoluten Pfaden.
 
 ## Laufzeitdaten
 
 Diese Dateien/Ordner sind lokal und werden nicht veröffentlicht:
 
-- `fritz_epg/config.json`
-- `fritz_epg/data/`
-- `fritz_epg/logs/`
-- `fritz_epg/recordings/`
+- `config.json`
+- `data/`
+- `logs/`
+- `recordings/`
 - `*.qualitycheck`
 
 SQLite-Datenbank, Logs und Aufnahmen gehören nicht ins Repository.
@@ -205,7 +209,7 @@ Nicht direkt ins Internet hängen.
 
 `/status` zeigt laufende und bald startende Aufnahmen, aktive Streams, Ports, Einzel-/Gesamtbitrate und Plattenplatz.
 
-Der Hardware-Name wird dynamisch erkannt:
+Der Hardware-Name wird dynamisch erkannt (nicht getestet):
 
 - bevorzugt per UPnP/IGD/TR-064 Description auf Port `49000`
 - Fallback über den HTML-Titel der Box
