@@ -44,6 +44,7 @@ Der vollständige Lizenztext liegt in [COPYING](COPYING).
 ## Voraussetzungen
 
 - Linux-Host im selben Netz wie die FRITZ!Box/SAT>IP-Box.
+  - ich hab das ding unter debian 12 entwickelt aber ich denke alles wo die noetige software verfuegbar ist geht
 - Python 3.11 oder neuer empfohlen.
 - `ffmpeg` und `ffprobe`.
 - `flock`, `pgrep`, `curl` für Setup/Status.
@@ -60,9 +61,10 @@ sudo apt install python3 ffmpeg curl util-linux procps
 ```sh
 git clone <repo-url>
 cd <repo>
-./fritz_epg/install.sh
-```
-
+./install.sh
+``
+Aber bedenke der install.sh wurde noch nie erfolgreich getestet also i guess you are on your own (just have a look at the config)...
+ 
 Das Setup fragt nach:
 
 - URL/IP der FRITZ!Box oder SAT>IP-Box, z. B. `http://fritz.box`
@@ -79,22 +81,28 @@ Weboberfläche:
 http://localhost:8090/
 ```
 
+Starten:
+```
+./run.sh start
+```
+oder einfach ``../run.sh``
+
 Status:
 
 ```sh
-./fritz_epg/run.sh status
+./run.sh status
 ```
 
 Stoppen:
 
 ```sh
-./fritz_epg/run.sh stop
+./run.sh stop
 ```
 
 Neustarten:
 
 ```sh
-./fritz_epg/run.sh restart
+./run.sh restart
 ```
 
 ## Konfiguration
@@ -110,18 +118,20 @@ Wichtige Felder:
 ```json
 {
   "fritzbox_url": "http://fritz.box",
-  "bind": "0.0.0.0",
-  "port": 8090,
-  "import_interval_hours": 6,
-  "epg_capture_seconds": 200,
-  "padding_before_minutes": 6,
-  "padding_after_minutes": 16,
-  "max_parallel_recordings": 1,
+  "bind": "0.0.0.0", //#127.0.0.1 wenn nicht von aussen erreichbar sein soll, alternativ die ip einer bestimmten netzwerkkarte (auf routern z.B.)
+  "port": 8090, //lokaler port des webinterrfaces
+  "import_interval_hours": 6, //intervall fuer epg update 
+  "epg_capture_seconds": 200, #wie lange auf einer frequenz fuer epg geblieben wurde, 200 hat sich als stabiel auserkoren, aber ist sicher nicht der weissheit letzter schluss, zu lange ist zeitverschwendung, zu kurz hast du dann nur epg vom vormittag oder so
+  "padding_before_minutes": 6, #standartzeit vor aufname
+  "padding_after_minutes": 16, #standartzeit nach aufname 
+  "max_parallel_recordings": 1, #die Fritzbox Cable die ich mein eigen nenne erlaubtr pro ip nur ein stream, wenn du also nicht mehrer ips auf die karte legst kann dein dvr trots 4 verfuegbarer (in meinen fall fb c6490) nur einen stream, startet man ein neuer bricht der andere ab, das hat sich den ersten tag bei mir fuerchterlich aufgeschaukelt und ich dachte GPT 5.5 codex waere zu bloed bis ich es selbst mit vlc getestet habm dann war das verhalten ziemlich schnell klar
   "recording_source_ips": [],
   "recordings_dir": "./recordings",
   "database": "./data/epg.sqlite3"
 }
 ```
+
+ach ja, streng genommen erlauben jsons keine comments in den hier angegebenen formen also den teil der mit // oder # beginnt weglassen!
 
 `recording_source_ips` kann leer bleiben. Dann nutzt der Host seine normale Quell-IP. Für mehrere parallele FRITZ!Box-Cable-Streams sind zusätzliche lokale IPv4-Adressen oft stabiler.
 
@@ -129,12 +139,12 @@ Wichtige Felder:
 
 In Tests verhielt sich die FRITZ!Box Cable stabiler, wenn pro lokaler Client-IP nur eine aktive SAT>IP-Session läuft. Mehrere parallele Streams von derselben lokalen IP können je nach FRITZ!OS/RTP-Session-Verhalten zu verdrängten Sessions, kurzen Teilsegmenten oder lückenhaften Aufnahmen führen.
 
-Beispiel für drei zusätzliche lokale IPs außerhalb des DHCP-Bereichs:
+Beispiel für drei zusätzliche lokale IPs außerhalb des DHCP-Bereichs (einer Fritzbox auf default):
 
 ```sh
-sudo ip addr add 192.168.1.201/24 dev eth0
-sudo ip addr add 192.168.1.202/24 dev eth0
-sudo ip addr add 192.168.1.203/24 dev eth0
+sudo ip addr add 192.168.178.201/24 dev eth0
+sudo ip addr add 192.168.178.202/24 dev eth0
+sudo ip addr add 192.168.178.203/24 dev eth0
 ```
 
 Danach in `config.json`:
@@ -142,10 +152,10 @@ Danach in `config.json`:
 ```json
 "max_parallel_recordings": 4,
 "recording_source_ips": [
-  "192.168.1.50",
-  "192.168.1.201",
-  "192.168.1.202",
-  "192.168.1.203"
+  "192.168.178.50",
+  "192.168.178.201",
+  "192.168.178.202",
+  "192.168.178.203"
 ]
 ```
 
@@ -156,13 +166,13 @@ Interface, IPs und DHCP-Bereich müssen zum eigenen Netz passen. Die erste Adres
 Einfacher Start ohne systemd:
 
 ```sh
-./fritz_epg/run.sh start
+.//run.sh
 ```
 
 Optional als systemd-User-Service:
 
 ```sh
-./fritz_epg/install-systemd-user.sh
+./install-systemd-user.sh
 ```
 
 Status danach:
