@@ -1,0 +1,15 @@
+[Unit]
+Description=Fritz!DVR Alpha
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=@PROJECT_DIR@
+ExecStart=@PROJECT_DIR@/fritz_epg/run.sh foreground
+ExecStop=@PROJECT_DIR@/fritz_epg/run.sh stop
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=default.target

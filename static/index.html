@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fritz!DVR</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow" id="hardware-label">FRITZ!Box / SAT&gt;IP</p>
+      <h1>Fritz!DVR</h1>
+    </div>
+    <div class="status-stack">
+      <div class="status" id="status"><span class="dot"></span><span>Verbinde …</span></div>
+      <div class="disk-status" id="disk-status" hidden></div>
+      <a class="status-link" href="/status">Status</a>
+    </div>
+  </header>
+
+  <div id="compact-header" class="compact-header" aria-label="Schnellnavigation">
+    <div class="compact-row compact-main-row">
+      <strong class="compact-title">Fritz!DVR</strong>
+      <nav class="compact-tabs" aria-label="Bereiche kompakt">
+        <button data-compact-view="guide">Programm</button>
+        <button data-compact-view="recordings">Aufnahmen</button>
+        <button id="compact-conflicts-tab" data-compact-view="conflicts" hidden>Konflikte</button>
+      </nav>
+    </div>
+    <div class="compact-row compact-action-row" id="compact-actions"></div>
+  </div>
+
+  <main>
+    <nav class="tabs" aria-label="Bereiche">
+      <button class="tab active" data-view="guide">Programm</button>
+      <button class="tab" data-view="recordings">Aufnahmen <span id="recording-count" class="badge">0</span></button>
+      <button id="conflicts-tab" class="tab" data-view="conflicts" hidden>Konflikte <span id="conflict-count" class="badge">0</span></button>
+    </nav>
+
+    <section id="guide-view" class="view active">
+      <div class="toolbar">
+        <label>Tag <input id="date" type="date"></label>
+        <label class="search">Suche <input id="search" type="search" placeholder="Sendung oder Sender"></label>
+        <button id="refresh" class="secondary">EPG aktualisieren</button>
+      </div>
+      <div class="week-picker" aria-label="Wochenauswahl">
+        <button id="previous-week" class="week-arrow" aria-label="Vorherige Woche">‹</button>
+        <div id="week-days" class="week-days"></div>
+        <button id="next-week" class="week-arrow" aria-label="Nächste Woche">›</button>
+      </div>
+      <p id="search-context" class="search-context" hidden></p>
+      <div id="guide" class="guide"><div class="empty">Programmdaten werden geladen …</div></div>
+    </section>
+
+    <section id="recordings-view" class="view">
+      <div class="section-heading">
+        <div><p class="eyebrow">DVR</p><h2>Geplante und abgeschlossene Aufnahmen</h2></div>
+        <div class="dialog-actions">
+          <button id="manual-recording" class="primary">Manuelle Aufnahme</button>
+          <button id="scroll-current-recording" class="secondary">Jetzt</button>
+          <button id="reload-recordings" class="secondary">Neu laden</button>
+        </div>
+      </div>
+      <div id="recordings" class="recording-list"><div class="empty">Noch keine Aufnahmen.</div></div>
+      <div class="section-heading rules-heading">
+        <div><p class="eyebrow">Automatisch</p><h2>Auto-Aufnahmeregeln</h2></div>
+      </div>
+      <div id="rules" class="recording-list"><div class="empty">Noch keine Auto-Aufnahmeregeln.</div></div>
+
+      <details id="channel-settings" class="settings-details">
+        <summary>Senderverwaltung & Einstellungen</summary>
+        <div class="settings-panel">
+          <p class="eyebrow">Oberfläche</p>
+          <h2>Ansicht merken</h2>
+          <label class="setting-toggle">
+            <span><strong>Aktiven Tab merken</strong><small>Nach F5 wieder Programm, Aufnahmen oder Konflikte öffnen.</small></span>
+            <input id="remember-tab" type="checkbox">
+          </label>
+          <label class="setting-toggle">
+            <span><strong>Scrollposition merken</strong><small>Nach F5 im jeweiligen Tab ungefähr an dieselbe Stelle springen.</small></span>
+            <input id="remember-scroll" type="checkbox">
+          </label>
+        </div>
+        <div class="section-heading settings-heading">
+          <div>
+            <p class="eyebrow">Senderverwaltung</p>
+            <h2>Sender-Blacklist</h2>
+            <p class="recording-meta">Ausgeblendete Sender erscheinen nicht im EPG und erzeugen keine neuen Auto-Aufnahmen.</p>
+          </div>
+        </div>
+        <div class="channel-tools">
+          <button class="secondary" data-blacklist-preset="shopping_religion">Shopping & Religion ausblenden</button>
+          <button class="secondary" data-blacklist-preset="sd_duplicates">SD-Duplikate mit HD-Version ausblenden</button>
+          <button class="cancel-button" data-blacklist-preset="clear">Blacklist leeren</button>
+          <label class="channel-filter">Filtern <input id="channel-filter" type="search" placeholder="Sendername"></label>
+        </div>
+        <div id="channels" class="channel-management"><div class="empty">Sender werden geladen …</div></div>
+      </details>
+    </section>
+
+    <section id="conflicts-view" class="view">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Tunerplanung</p>
+          <h2>Aufnahmekonflikte</h2>
+          <p class="recording-meta">Die FRITZ!Box kann höchstens vier Aufnahmen gleichzeitig liefern. Vor- und Nachlauf werden mitgerechnet.</p>
+        </div>
+        <button id="reload-conflicts" class="secondary">Neu berechnen</button>
+      </div>
+      <div id="conflicts" class="conflict-list"><div class="empty">Konflikte werden berechnet …</div></div>
+    </section>
+  </main>
+
+  <dialog id="event-dialog">
+    <form method="dialog" class="dialog-card">
+      <button class="dialog-close" value="cancel" aria-label="Schließen">×</button>
+      <p class="eyebrow" id="dialog-channel"></p>
+      <h2 id="dialog-title"></h2>
+      <p id="dialog-time" class="event-time"></p>
+      <p id="dialog-subtitle" class="subtitle"></p>
+      <p id="dialog-description" class="description"></p>
+      <div class="padding-fields">
+        <label>Vorlauf <input id="padding-before" type="number" min="0" max="60" value="6"> Min.</label>
+        <label>Nachlauf <input id="padding-after" type="number" min="0" max="120" value="16"> Min.</label>
+      </div>
+      <div class="dialog-actions">
+        <button id="schedule" type="button" class="primary">Aufnahme programmieren</button>
+        <button id="auto-record" type="button" class="secondary">Serie automatisch aufnehmen</button>
+      </div>
+      <p id="dialog-message" class="message" role="status"></p>
+    </form>
+  </dialog>
+
+  <dialog id="manual-dialog">
+    <form method="dialog" class="dialog-card">
+      <button class="dialog-close" value="cancel" aria-label="Schließen">×</button>
+      <p class="eyebrow">DVR</p>
+      <h2>Manuelle Aufnahme</h2>
+      <div class="manual-fields">
+        <label>Sender <select id="manual-channel" required></select></label>
+        <label>Titel <input id="manual-title" type="text" maxlength="200" required placeholder="Titel der Aufnahme"></label>
+        <label>Start <input id="manual-start" type="datetime-local" required></label>
+        <label>Ende <input id="manual-end" type="datetime-local" required></label>
+        <label>Vorlauf <input id="manual-padding-before" type="number" min="0" max="60" value="6"> Min.</label>
+        <label>Nachlauf <input id="manual-padding-after" type="number" min="0" max="120" value="16"> Min.</label>
+      </div>
+      <div class="dialog-actions">
+        <button id="create-manual-recording" type="button" class="primary">Aufnahme programmieren</button>
+      </div>
+      <p id="manual-message" class="message" role="status"></p>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status"></div>
+  <div id="scroll-jumps" class="scroll-jumps" aria-label="Scroll-Navigation">
+    <button id="scroll-top" title="Nach oben" aria-label="Nach oben">↑</button>
+    <button id="scroll-bottom" title="Nach unten" aria-label="Nach unten">↓</button>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>

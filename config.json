@@ -1,0 +1,13 @@
+{
+  "fritzbox_url": "192.168.178.125",
+  "bind": "0.0.0.0",
+  "port": 8091,
+  "import_interval_hours": 6,
+  "epg_capture_seconds": 200,
+  "padding_before_minutes": 6,
+  "padding_after_minutes": 16,
+  "max_parallel_recordings": 1,
+  "recording_source_ips": [],
+  "recordings_dir": "/home/t/git/FritzDVR/recordings",
+  "database": "./data/epg.sqlite3"
+}

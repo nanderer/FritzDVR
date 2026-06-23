@@ -1,93 +1,249 @@
-# FritzDVR
+# Fritz!DVR
 
+Alpha-Version eines lokalen DVR für FRITZ!Box Cable und ähnliche SAT>IP-/DVB-C-Hardware.
 
+Fritz!DVR liest Senderlisten und DVB-EIT-EPG-Daten aus der Box, speichert sie lokal in SQLite und bietet eine Weboberfläche zum Anschauen des Programms, Planen von Aufnahmen und Streamen fertiger oder laufender Aufnahmen.
 
-## Getting started
+Status: **Alpha**. Das Projekt läuft auf einem realen FRITZ!Box-Cable-Setup, ist aber noch nicht breit gegen verschiedene FRITZ!OS-Versionen, Netzwerke und SAT>IP-Geräte getestet. Tests, Fehlerberichte und Mitentwicklung sind ausdrücklich willkommen.
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+## Disclaimer
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+Fritz!DVR ist ein privates Hobbyprojekt und wird ohne jede Garantie bereitgestellt. Nutzung auf eigenes Risiko.
 
-## Add your files
+Es gibt keinen Anspruch auf Funktion, Datenintegrität, Verfügbarkeit, Support, Fehlerbehebung oder Schadensersatz. Der Autor haftet nicht für ausgefallene Aufnahmen, beschädigte Dateien, Datenverlust, Fehlkonfigurationen, Netzwerkprobleme, volle Festplatten, Störungen an FRITZ!Box/SAT>IP-Hardware oder sonstige direkte oder indirekte Schäden.
 
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+Dieses Projekt ist nicht mit AVM verbunden, nicht von AVM unterstützt, nicht von AVM geprüft und kein offizielles AVM-Produkt.
 
+FRITZ!, FRITZ!Box, FRITZ!OS und weitere AVM-Produktnamen sind Marken oder eingetragene Marken der AVM Computersysteme Vertriebs GmbH bzw. der jeweiligen Rechteinhaber. Die Namen werden hier nur beschreibend verwendet, um kompatible Geräte/Funktionen zu benennen.
+
+Bitte beachte außerdem lokale Gesetze, Senderbedingungen und Rechte Dritter beim Aufnehmen, Speichern und Weiterverwenden von TV-/Radio-Inhalten.
+
+## Lizenz
+
+Fritz!DVR ist freie Software unter der **GNU General Public License Version 2 only**.
+
+SPDX-License-Identifier: `GPL-2.0-only`
+
+Das bedeutet ausdrücklich GPLv2-only, nicht „GPLv2 or later“. Die GPLv3 oder spätere Versionen gelten für dieses Projekt nicht automatisch.
+
+Der vollständige Lizenztext liegt in [COPYING](COPYING).
+
+## Funktionen
+
+- Senderlisten direkt von der FRITZ!Box/SAT>IP-Box abrufen.
+- DVB-EIT-EPG erfassen und in SQLite speichern.
+- Weboberfläche mit Programm, Suche, Aufnahmen, Auto-Aufnahmeregeln und Konfliktanzeige.
+- Manuelle und EPG-basierte Aufnahmen.
+- Vorlauf/Nachlauf, Standard: 6 / 16 Minuten.
+- Stream-Links als M3U für VLC/MPV.
+- Laufende Aufnahmen zeitversetzt streamen.
+- Statusseite mit laufenden Aufnahmen, Streams, Ports, Bitraten und Plattenplatz.
+- Optional mehrere lokale IPv4-Adressen nutzen, damit eine FRITZ!Box Cable mehrere Tuner stabil parallel liefern kann.
+- Qualitätstest-Script für TS-Dateien.
+
+## Voraussetzungen
+
+- Linux-Host im selben Netz wie die FRITZ!Box/SAT>IP-Box.
+- Python 3.11 oder neuer empfohlen.
+- `ffmpeg` und `ffprobe`.
+- `flock`, `pgrep`, `curl` für Setup/Status.
+- Aktivierte DVB-C/SAT>IP-Funktion der Box.
+
+Debian/Ubuntu-Beispiel:
+
+```sh
+sudo apt install python3 ffmpeg curl util-linux procps
 ```
-cd existing_repo
-git remote add origin https://gitlab.com/gptuser/fritzdvr.git
-git branch -M main
-git push -uf origin main
+
+## Schnellstart
+
+```sh
+git clone <repo-url>
+cd <repo>
+./fritz_epg/install.sh
 ```
 
-## Integrate with your tools
+Das Setup fragt nach:
 
-* [Set up project integrations](https://gitlab.com/gptuser/fritzdvr/-/settings/integrations)
+- URL/IP der FRITZ!Box oder SAT>IP-Box, z. B. `http://fritz.box`
+- Aufnahmeverzeichnis
+- Webserver-Port
+- maximale parallele Streams
+- optional lokale Quell-IPs für mehrere parallele FRITZ!Box-Sessions
 
-## Collaborate with your team
+Danach schreibt es `fritz_epg/config.json`, scannt Sender/EPG und startet den Dienst.
 
-* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+Weboberfläche:
 
-## Test and Deploy
+```text
+http://localhost:8090/
+```
 
-Use the built-in continuous integration in GitLab.
+Status:
 
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
+```sh
+./fritz_epg/run.sh status
+```
 
-***
+Stoppen:
 
-# Editing this README
+```sh
+./fritz_epg/run.sh stop
+```
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+Neustarten:
 
-## Suggestions for a good README
+```sh
+./fritz_epg/run.sh restart
+```
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+## Konfiguration
 
-## Name
-Choose a self-explaining name for your project.
+Lokale Konfiguration liegt in `fritz_epg/config.json` und wird nicht veröffentlicht. Vorlage:
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+```sh
+cp fritz_epg/config.example.json fritz_epg/config.json
+```
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+Wichtige Felder:
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+```json
+{
+  "fritzbox_url": "http://fritz.box",
+  "bind": "0.0.0.0",
+  "port": 8090,
+  "import_interval_hours": 6,
+  "epg_capture_seconds": 200,
+  "padding_before_minutes": 6,
+  "padding_after_minutes": 16,
+  "max_parallel_recordings": 1,
+  "recording_source_ips": [],
+  "recordings_dir": "./recordings",
+  "database": "./data/epg.sqlite3"
+}
+```
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+`recording_source_ips` kann leer bleiben. Dann nutzt der Host seine normale Quell-IP. Für mehrere parallele FRITZ!Box-Cable-Streams sind zusätzliche lokale IPv4-Adressen oft stabiler.
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+## Mehrere parallele FRITZ!Box-Cable-Streams
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+In Tests verhielt sich die FRITZ!Box Cable stabiler, wenn pro lokaler Client-IP nur eine aktive SAT>IP-Session läuft. Mehrere parallele Streams von derselben lokalen IP können je nach FRITZ!OS/RTP-Session-Verhalten zu verdrängten Sessions, kurzen Teilsegmenten oder lückenhaften Aufnahmen führen.
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+Beispiel für drei zusätzliche lokale IPs außerhalb des DHCP-Bereichs:
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+```sh
+sudo ip addr add 192.168.1.201/24 dev eth0
+sudo ip addr add 192.168.1.202/24 dev eth0
+sudo ip addr add 192.168.1.203/24 dev eth0
+```
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+Danach in `config.json`:
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+```json
+"max_parallel_recordings": 4,
+"recording_source_ips": [
+  "192.168.1.50",
+  "192.168.1.201",
+  "192.168.1.202",
+  "192.168.1.203"
+]
+```
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+Interface, IPs und DHCP-Bereich müssen zum eigenen Netz passen. Die erste Adresse ist üblicherweise die normale IP des DVR-Hosts.
 
-## License
-For open source projects, say how it is licensed.
+## Autostart
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+Einfacher Start ohne systemd:
+
+```sh
+./fritz_epg/run.sh start
+```
+
+Optional als systemd-User-Service:
+
+```sh
+./fritz_epg/install-systemd-user.sh
+```
+
+Status danach:
+
+```sh
+systemctl --user status fritz-dvr.service
+```
+
+Die Datei `fritz_epg/fritz-epg.service` ist nur eine Template-/Beispieldatei mit Platzhaltern. Das Install-Script erzeugt die echte User-Service-Datei mit absoluten Pfaden.
+
+## Laufzeitdaten
+
+Diese Dateien/Ordner sind lokal und werden nicht veröffentlicht:
+
+- `fritz_epg/config.json`
+- `fritz_epg/data/`
+- `fritz_epg/logs/`
+- `fritz_epg/recordings/`
+- `*.qualitycheck`
+
+SQLite-Datenbank, Logs und Aufnahmen gehören nicht ins Repository.
+
+## Sicherheit
+
+Die Weboberfläche hat aktuell keine Anmeldung. Fritz!DVR sollte nur in einem vertrauenswürdigen Heimnetz laufen oder hinter einem eigenen Reverse Proxy mit Authentifizierung betrieben werden.
+
+Nicht direkt ins Internet hängen.
+
+## Statusseite und Hardware-Erkennung
+
+`/status` zeigt laufende und bald startende Aufnahmen, aktive Streams, Ports, Einzel-/Gesamtbitrate und Plattenplatz.
+
+Der Hardware-Name wird dynamisch erkannt:
+
+- bevorzugt per UPnP/IGD/TR-064 Description auf Port `49000`
+- Fallback über den HTML-Titel der Box
+- letzter Fallback: Hostname/IP aus `fritzbox_url`
+
+## Entwicklung / bekannte Baustellen
+
+Siehe [TODO.md](TODO.md).
+
+Wichtigster geplanter Umbau: interne Trennung von physischem Frequenz-Capture und logischer Aufnahme. Dadurch sollen Aufnahmen auf derselben DVB-Frequenz noch stabiler zusammengefasst und später sauber pro Sendung/Sender ausgeschnitten werden.
+
+## Manuelle Befehle
+
+Einmaliger EPG-Import:
+
+```sh
+python3 -m fritz_epg.app --config fritz_epg/config.json --import-once
+```
+
+Web und Worker gemeinsam im Vordergrund:
+
+```sh
+python3 -m fritz_epg.app --config fritz_epg/config.json
+```
+
+Nur Worker:
+
+```sh
+python3 -m fritz_epg.app --config fritz_epg/config.json --role worker
+```
+
+Nur Web:
+
+```sh
+python3 -m fritz_epg.app --config fritz_epg/config.json --role web
+```
+
+Qualitätscheck einer TS-Datei:
+
+```sh
+python3 -m fritz_epg.qualitycheck /pfad/zur/aufnahme.ts
+```
+
+## Mithelfen
+
+Hilfreich sind besonders:
+
+- Tests mit anderen FRITZ!Box-Cable-Modellen und FRITZ!OS-Versionen.
+- Tests mit anderer SAT>IP-Hardware.
+- Rückmeldungen zu EPG-Lücken, Aufnahmeabbrüchen und A/V-Sync.
+- Beispiel-Logs und `qualitycheck`-Ausgaben zu problematischen TS-Dateien.
