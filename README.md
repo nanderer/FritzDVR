@@ -259,7 +259,9 @@ Hilfreich sind besonders:
 
 - spread the word
 - Erzaehle es einen freund.
-- Installiere es dir
+- Installiere es dir und teste es durchgaengig auf stabilitaet
+- review the code for ( security ) flaws
+- test it with arch, fedora, rasperry pi, whatever meinetwegen auch wsl und osx (aber ohne mich)
 - baue einen auth mechanismus so das man es ins internet haengen kann
 - Tests mit anderen FRITZ!Box-Cable-Modellen und FRITZ!OS-Versionen.
 - Tests mit anderer SAT>IP-Hardware.
